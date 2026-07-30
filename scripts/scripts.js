@@ -38,6 +38,42 @@ if (window.trustedTypes && window.trustedTypes.createPolicy) {
 }
 
 /**
+ * Move some attributes from one element to another.
+ * @param {Element} from the element to move attributes from
+ * @param {Element} to the element to move attributes to
+ * @param {string[]} [attributes] the list of attributes to move; if not
+ *   provided, all attributes are moved
+ */
+export function moveAttributes(from, to, attributes) {
+  let attrs = attributes;
+  if (!attrs) {
+    attrs = [...from.attributes].map(({ nodeName }) => nodeName);
+  }
+  attrs.forEach((attr) => {
+    const value = from.getAttribute(attr);
+    if (value) {
+      to.setAttribute(attr, value);
+      from.removeAttribute(attr);
+    }
+  });
+}
+
+/**
+ * Move instrumentation attributes from one element to another.
+ * @param {Element} from the element to move attributes from
+ * @param {Element} to the element to move attributes to
+ */
+export function moveInstrumentation(from, to) {
+  moveAttributes(
+    from,
+    to,
+    [...from.attributes]
+      .map(({ nodeName }) => nodeName)
+      .filter((attr) => attr.startsWith('data-aue-') || attr.startsWith('data-richtext-')),
+  );
+}
+
+/**
  * load fonts.css and set a session storage flag
  */
 async function loadFonts() {
